@@ -30,7 +30,15 @@ const IGDB = id => `https://images.igdb.com/igdb/image/upload/t_cover_big/${id}.
 
 // Steam's portrait library art (600x900) matches IGDB's aspect closely enough
 // to sit alongside it. Used where no IGDB image id was sourced.
+// NOTE: only works for older apps. Steam now serves newer titles from a
+// content-hash path (.../apps/<id>/<hash>/header.jpg) with no portrait asset,
+// so reach for XBOX() rather than STEAM() when adding a recent release.
 const STEAM = id => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900.jpg`;
+
+// Microsoft Store poster art — official 2:3 portrait key art, resized by the
+// CDN so we pull ~50KB instead of the full 1440x2160 original. The id is the
+// image identifier from the Xbox display catalog.
+const XBOX = id => `https://store-images.s-microsoft.com/image/${id}?q=90&w=300&h=450&format=jpg`;
 
 const GAMES = [
 
@@ -62,7 +70,7 @@ const GAMES = [
     publisher: "Bandai Namco Entertainment",
     genre: "Action RPG",
     description: "The vampiric soulslike returns — a time-spanning quest to undo a cursed future, with revamped combat and co-op Revenant partners.",
-    cover: "",
+    cover: XBOX("apps.30729.14350424901161973.5550f7fe-c823-432d-8ed6-b393a2b4f8d3.f8d9390d-4c6a-4bfd-b5a2-536d2cc97f5b"),
     platforms: ["PC", "PS5", "Xbox"],
     date: "2026-01-30",
   },
@@ -386,7 +394,7 @@ const GAMES = [
     publisher: "EA",
     genre: "Sports",
     description: "The world's biggest football game returns — updated squads, club licensing, and the most authentic matchday atmosphere the series has ever delivered.",
-    cover: "",
+    cover: XBOX("apps.27809.13618679251812087.f1d2dec5-00f3-41fb-9f2b-37e86fac8773.c75bdc92-b4b8-448c-9bbc-e6106fedd0c4"),
     platforms: ["PC", "PS5", "Xbox", "Switch2"],
     date: "2026-09-25",
   },

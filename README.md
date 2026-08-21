@@ -109,8 +109,28 @@ The tracker's year is derived from the data — `DATA_YEAR` is the earliest year
 | `"Xbox"` | Xbox Series X\|S |
 | `"Switch2"` | Switch 2 |
 
-> **Cover image tip:** Steam CDN thumbnails work well for PC/multiplatform titles:
-> `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/<APP_ID>/header.jpg`
+### Cover art
+
+Covers should be **portrait** (roughly 2:3 to 3:4) — the calendar renders them as 3:4 tiles, and a landscape banner gets cropped to about a third of its width. Three helpers are available:
+
+| Helper | Source | When |
+|---|---|---|
+| `IGDB("co9m57")` | IGDB `t_cover_big` | Default. Most entries use this. |
+| `XBOX("apps.30729.…")` | Microsoft Store poster art | Best fallback — official 2:3 key art, CDN-resized to ~50KB |
+| `STEAM(1716740)` | Steam `library_600x900` | Older Steam apps only (see below) |
+
+`STEAM()` only resolves for **older** apps. Steam now serves newer titles from a content-hash path (`.../apps/<id>/<hash>/header.jpg`) that exposes no portrait asset, so reach for `XBOX()` when adding a recent release.
+
+To find an Xbox poster id:
+
+```bash
+# 1. get the product id
+curl -s "https://www.microsoft.com/msstoreapiprod/api/autosuggest?market=en-us&sources=DCatAll-Products&query=GAME+NAME"
+# 2. pull its images and pick the portrait "Poster"
+curl -s "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=PRODUCT_ID&market=US&languages=en-us&MS-CV=x"
+```
+
+Leaving `cover: ""` is fine — the card falls back to a coloured tile with the title's initials.
 
 ---
 
