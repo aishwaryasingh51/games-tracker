@@ -40,6 +40,11 @@ const STEAM = id => `https://shared.fastly.steamstatic.com/store_item_assets/ste
 // image identifier from the Xbox display catalog.
 const XBOX = id => `https://store-images.s-microsoft.com/image/${id}?q=90&w=300&h=450&format=jpg`;
 
+// PlayStation Store hub art. Square (1:1) rather than portrait, so it crops a
+// little top and bottom in the 3:4 tiles — used only for PS5/PC titles that
+// have no Xbox listing and therefore no poster art.
+const PSN = id => `https://image.api.playstation.com/vulcan/ap/rnd/${id}.png?w=440&thumb=false`;
+
 const GAMES = [
 
   // ── JANUARY ──────────────────────────────────────────────────
@@ -271,6 +276,16 @@ const GAMES = [
 
   // ── AUGUST ───────────────────────────────────────────────────
   {
+    title: "MARVEL Tōkon: Fighting Souls",
+    developer: "Arc System Works",
+    publisher: "Sony Interactive Entertainment",
+    genre: "Fighting",
+    description: "Arc System Works brings its hand-drawn fighting pedigree to the Marvel roster — 4v4 tag battles built for both newcomers and the FGC.",
+    cover: PSN("202606/0407/ace9ff730b9916b1c491de681758cdbbdcdce172e0f36147"),
+    platforms: ["PC", "PS5"],
+    date: "2026-08-06",
+  },
+  {
     title: "Grounded 2",
     developer: "Obsidian Entertainment",
     publisher: "Xbox Game Studios",
@@ -291,7 +306,38 @@ const GAMES = [
     date: "2026-08-27",
   },
 
+  {
+    title: "Star Wars: Zero Company",
+    developer: "Bit Reactor",
+    publisher: "Electronic Arts",
+    genre: "Turn-Based Tactics",
+    description: "Squad-level tactics set in the closing days of the Clone Wars — assemble a band of specialists and take on a galaxy-spanning threat.",
+    cover: XBOX("apps.40582.14062784469244943.1a8e55a9-6289-4e25-997f-fd26677ab09e.fcdea337-cee7-4a2a-824d-25e3f1623df3"),
+    platforms: ["PC", "PS5", "Xbox"],
+    date: "2026-08-27",
+  },
+  {
+    title: "Resonance: A Plague Tale Legacy",
+    developer: "Asobo Studio",
+    publisher: "Focus Entertainment",
+    genre: "Action Adventure",
+    description: "Asobo returns to the plague-stricken world of Amicia and Hugo with a new chapter in the Plague Tale saga.",
+    cover: XBOX("apps.3115.14332070469741251.b219f2ed-9161-4e36-815d-0a90a76aae89.664db98d-75c1-4f0b-9368-8fe70012133a"),
+    platforms: ["PC", "PS5", "Xbox"],
+    date: "2026-08-27",
+  },
+
   // ── SEPTEMBER ────────────────────────────────────────────────
+  {
+    title: "The Blood of Dawnwalker",
+    developer: "Rebel Wolves",
+    publisher: "Bandai Namco Entertainment",
+    genre: "Action RPG",
+    description: "From ex-Witcher 3 leads: a 14th-century Europe ravaged by the Black Death, where a young man caught between human and vampire has one night-and-day cycle to save his family.",
+    cover: XBOX("apps.4722.13850661213403676.bb0ee117-405c-4096-8f09-bc2a21929a0e.49160aec-2c04-4213-a4a8-c12dc5b450b4"),
+    platforms: ["PC", "PS5", "Xbox"],
+    date: "2026-09-03",
+  },
   {
     title: "Marvel's Wolverine",
     developer: "Insomniac Games",
@@ -341,6 +387,17 @@ const GAMES = [
     cover: IGDB("coc5y7"),
     platforms: ["PC", "PS5", "Xbox"],
     date: "2026-09-25",
+  },
+
+  {
+    title: "Minecraft Dungeons II",
+    developer: "Mojang Studios",
+    publisher: "Xbox Game Studios",
+    genre: "Dungeon Crawler",
+    description: "The blocky dungeon crawler returns with deeper builds and drop-in co-op across a new set of procedurally shifting realms.",
+    cover: XBOX("apps.26573.14360336411888409.72be7b12-25b1-41c9-b77e-0930c50aeaca.c2e7b502-2158-4de6-a16e-87d9a399582c"),
+    platforms: ["PC", "PS5", "Xbox", "Switch2"],
+    date: "2026-09-29",
   },
 
   // ── OCTOBER ──────────────────────────────────────────────────
