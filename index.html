@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2026 AAA Game Tracker</title>
+  <meta name="description" content="Track every AAA video game releasing in 2026 — browse by month or calendar, filter by PC, PS5, Xbox Series X|S and Switch 2, and see what is already out." />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%235b7fff'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
+
+  <!-- Link previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2026 AAA Game Tracker" />
+  <meta property="og:description" content="Track every AAA video game releasing in 2026 — browse by month or calendar, filter by PC, PS5, Xbox Series X|S and Switch 2, and see what is already out." />
+  <meta property="og:url" content="https://aishwaryasingh51.github.io/games-tracker/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2026 AAA Game Tracker" />
+  <meta name="twitter:description" content="Track every AAA video game releasing in 2026 — browse by month or calendar, filter by PC, PS5, Xbox Series X|S and Switch 2, and see what is already out." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
@@ -11,12 +23,14 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Skip to games</a>
+
   <!-- ═══ HEADER ════════════════════════════════════════════════ -->
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
         <span class="brand-icon">◈</span>
-        <span class="brand-title">2026 <em>Game</em> Tracker</span>
+        <h1 class="brand-title">2026 <em>Game</em> Tracker</h1>
       </div>
 
       <!-- View Toggle -->
@@ -63,6 +77,12 @@
         <button class="pf-btn active" data-platform="Switch2" aria-pressed="true">Switch 2</button>
       </div>
 
+      <!-- Released toggle -->
+      <div class="released-filter">
+        <button class="pf-btn active" id="toggle-released" aria-pressed="true"
+                title="Show or hide games that have already come out">Released</button>
+      </div>
+
       <!-- Sort (list view only) -->
       <div class="sort-wrap" id="sort-wrap">
         <label for="sort-select" class="sort-label">Sort</label>
@@ -90,13 +110,22 @@
         <button class="mn-btn" data-month="9">Oct</button>
         <button class="mn-btn" data-month="10">Nov</button>
         <button class="mn-btn" data-month="11">Dec</button>
-        <button class="mn-btn mn-win" data-month="windows">∼</button>
+        <button class="mn-btn mn-win" data-month="windows"
+                aria-label="Jump to approximate release windows">∼</button>
       </div>
     </nav>
   </div>
 
   <!-- ═══ MAIN ═══════════════════════════════════════════════════ -->
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
+
+    <p id="results-status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <noscript>
+      <p class="noscript-note">
+        This tracker renders its release data with JavaScript. Please enable JavaScript to browse the 2026 line-up.
+      </p>
+    </noscript>
 
     <!-- LIST VIEW -->
     <div id="list-view" class="view active">
@@ -111,6 +140,7 @@
         <button class="cal-nav-btn" id="cal-next" aria-label="Next month">›</button>
       </div>
       <div id="cal-grid" class="cal-grid"></div>
+      <div id="cal-empty"></div>
       <div id="cal-windows" class="cal-windows"></div>
     </div>
 

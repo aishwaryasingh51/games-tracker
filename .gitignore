@@ -1,0 +1,5 @@
+# Local IGDB/Twitch credentials used by scripts/check-releases.js
+.env
+
+# macOS
+.DS_Store

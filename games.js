@@ -1,7 +1,13 @@
 // =============================================================
 // 2026 AAA GAME RELEASE TRACKER — Data File
-// Last updated: June 2026. Sources: GamesRadar, VGC, Dexerto,
-// Wikipedia, official Steam store pages, publisher announcements.
+// Last updated: 21 August 2026. Sources: Game Informer 2026 schedule,
+// GamesRadar, VGC, Wikipedia, Nintendo/Bethesda/Bandai Namco/EA
+// announcements, official Steam store pages.
+//
+// Aug 2026 audit removed seven entries that were not 2026 releases
+// (Mafia: The Old Country, Dying Light: The Beast, Hollow Knight:
+// Silksong, The Outer Worlds 2, Mario Kart World and Donkey Kong
+// Bananza all shipped in 2025; Fable slipped to 23 Feb 2027).
 // Cover images: IGDB CDN (images.igdb.com) — image IDs sourced
 // via the IGDB API (Twitch auth). URL pattern:
 //   https://images.igdb.com/igdb/image/upload/t_cover_big/{id}.jpg
@@ -15,14 +21,16 @@
 
 const PLATFORMS = {
   PC:      { label: "PC",              short: "PC",   color: "#8a9bb0", bg: "#8a9bb022", border: "#8a9bb055" },
-  PS5:     { label: "PS5",             short: "PS5",  color: "#2e6bff", bg: "#2e6bff22", border: "#2e6bff66" },
-  Xbox:    { label: "Xbox Series X|S", short: "Xbox", color: "#16a34a", bg: "#16a34a22", border: "#16a34a66" },
+  PS5:     { label: "PS5",             short: "PS5",  color: "#3d7fff", bg: "#3d7fff22", border: "#3d7fff66" },
+  Xbox:    { label: "Xbox Series X|S", short: "Xbox", color: "#19b84a", bg: "#19b84a22", border: "#19b84a66" },
   Switch2: { label: "Switch 2",        short: "NSW2", color: "#e4232a", bg: "#e4232a22", border: "#e4232a66" },
 };
 
-const WINDOW_ORDER = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Holiday 2026", "2026 TBA"];
-
 const IGDB = id => `https://images.igdb.com/igdb/image/upload/t_cover_big/${id}.jpg`;
+
+// Steam's portrait library art (600x900) matches IGDB's aspect closely enough
+// to sit alongside it. Used where no IGDB image id was sourced.
+const STEAM = id => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900.jpg`;
 
 const GAMES = [
 
@@ -46,6 +54,17 @@ const GAMES = [
     cover: IGDB("coc7pp"),
     platforms: ["PC", "PS5", "Xbox"],
     date: "2026-01-20",
+  },
+
+  {
+    title: "Code Vein II",
+    developer: "Bandai Namco Studios",
+    publisher: "Bandai Namco Entertainment",
+    genre: "Action RPG",
+    description: "The vampiric soulslike returns — a time-spanning quest to undo a cursed future, with revamped combat and co-op Revenant partners.",
+    cover: "",
+    platforms: ["PC", "PS5", "Xbox"],
+    date: "2026-01-30",
   },
 
   // ── FEBRUARY ─────────────────────────────────────────────────
@@ -77,7 +96,7 @@ const GAMES = [
     description: "The ninth mainline Resident Evil — a new protagonist faces a terrifying new bioweapon threat, with the RE Engine pushed to its absolute limit.",
     cover: IGDB("cobmj0"),
     platforms: ["PC", "PS5", "Xbox"],
-    date: "2026-02-26",
+    date: "2026-02-27",
   },
   {
     title: "Avowed",
@@ -154,6 +173,17 @@ const GAMES = [
     date: "2026-04-17",
   },
 
+  {
+    title: "Starfield",
+    developer: "Bethesda Game Studios",
+    publisher: "Bethesda Softworks",
+    genre: "Action RPG",
+    description: "Bethesda's spacefaring RPG finally reaches PlayStation 5, bundling every major update released since launch.",
+    cover: STEAM(1716740),
+    platforms: ["PS5"],
+    date: "2026-04-07",
+  },
+
   // ── MAY ──────────────────────────────────────────────────────
   {
     title: "Forza Horizon 6",
@@ -167,16 +197,6 @@ const GAMES = [
   },
 
   // ── JUNE ─────────────────────────────────────────────────────
-  {
-    title: "Mario Kart World",
-    developer: "Nintendo EPD",
-    publisher: "Nintendo",
-    genre: "Racing",
-    description: "The most ambitious Mario Kart ever — race across a massive interconnected open world with new anti-gravity mechanics and Switch 2 features.",
-    cover: IGDB("cob9s9"),
-    platforms: ["Switch2"],
-    date: "2026-06-05",
-  },
   {
     title: "EA Sports UFC 6",
     developer: "EA Vancouver",
@@ -196,6 +216,17 @@ const GAMES = [
     cover: IGDB("co9vaa"),
     platforms: ["Switch2"],
     date: "2026-06-25",
+  },
+
+  {
+    title: "Final Fantasy VII Rebirth",
+    developer: "Square Enix",
+    publisher: "Square Enix",
+    genre: "Action RPG",
+    description: "The second chapter of the FFVII Remake trilogy expands to Xbox Series X|S and Nintendo Switch 2.",
+    cover: STEAM(2909400),
+    platforms: ["Xbox", "Switch2"],
+    date: "2026-06-03",
   },
 
   // ── JULY ─────────────────────────────────────────────────────
@@ -218,16 +249,6 @@ const GAMES = [
     cover: IGDB("co7n02"),
     platforms: ["PC", "Xbox", "PS5"],
     date: "2026-07-10",
-  },
-  {
-    title: "Donkey Kong Bananza",
-    developer: "Nintendo EPD",
-    publisher: "Nintendo",
-    genre: "Platformer",
-    description: "DK smashes through fully destructible environments in a bold 3D platformer — every wall, floor, and obstacle can be demolished in this Switch 2 showpiece.",
-    cover: IGDB("cobd1q"),
-    platforms: ["Switch2"],
-    date: "2026-07-17",
   },
   {
     title: "Halo: Campaign Evolved",
@@ -360,26 +381,6 @@ const GAMES = [
 
   // ── APPROXIMATE WINDOWS ───────────────────────────────────────
   {
-    title: "Mafia: The Old Country",
-    developer: "Hangar 13",
-    publisher: "2K Games",
-    genre: "Action Adventure",
-    description: "Return to the origins of organised crime in early 20th-century Sicily — a brutal prequel exploring the underworld long before the American saga begins.",
-    cover: IGDB("coa9dq"),
-    platforms: ["PC", "PS5", "Xbox"],
-    window: "Q3 2026",
-  },
-  {
-    title: "Dying Light: The Beast",
-    developer: "Techland",
-    publisher: "Techland",
-    genre: "Action Survival",
-    description: "Kyle Crane returns in a standalone expansion — parkour, zombies, and a monstrous new predator across a vast and terrifying open world.",
-    cover: IGDB("cobzij"),
-    platforms: ["PC", "PS5", "Xbox"],
-    window: "Q3 2026",
-  },
-  {
     title: "EA Sports FC 27",
     developer: "EA Sports",
     publisher: "EA",
@@ -387,37 +388,7 @@ const GAMES = [
     description: "The world's biggest football game returns — updated squads, club licensing, and the most authentic matchday atmosphere the series has ever delivered.",
     cover: "",
     platforms: ["PC", "PS5", "Xbox", "Switch2"],
-    window: "Q3 2026",
-  },
-  {
-    title: "Fable",
-    developer: "Playground Games",
-    publisher: "Xbox Game Studios",
-    genre: "Action RPG",
-    description: "A bold reimagining of the beloved British RPG — heroism, dark humour, and meaningful choices return to the magical world of Albion, now also on PS5.",
-    cover: IGDB("cobc6d"),
-    platforms: ["PC", "Xbox", "PS5"],
-    window: "Holiday 2026",
-  },
-  {
-    title: "The Outer Worlds 2",
-    developer: "Obsidian Entertainment",
-    publisher: "Xbox Game Studios",
-    genre: "RPG",
-    description: "Obsidian's irreverent space RPG returns with a new crew, a new corporate conspiracy, and even more sharp writing and impossible moral choices.",
-    cover: IGDB("co9xx4"),
-    platforms: ["PC", "Xbox"],
-    window: "Q4 2026",
-  },
-  {
-    title: "Hollow Knight: Silksong",
-    developer: "Team Cherry",
-    publisher: "Team Cherry",
-    genre: "Metroidvania",
-    description: "Hornet blazes a path through a haunting new kingdom of silk and song — the long-awaited sequel to one of the greatest indie games ever made.",
-    cover: IGDB("coaob9"),
-    platforms: ["PC", "PS5", "Xbox", "Switch2"],
-    window: "2026 TBA",
+    date: "2026-09-25",
   },
   {
     title: "The Duskbloods",
@@ -430,3 +401,12 @@ const GAMES = [
     window: "2026 TBA",
   },
 ];
+
+// ── Derived from the data above ───────────────────────────────
+// The whole app keys off DATA_YEAR, so swapping in a new season's
+// games.js is all that's needed to move the site to another year.
+const DATA_YEAR = Math.min(...GAMES.filter(g => g.date).map(g => +g.date.slice(0, 4)));
+
+// Chronological order of the approximate-release windows.
+const WINDOW_ORDER = ["Q1", "Q2", "Q3", "Q4", "Holiday", "TBA"]
+  .map(w => w === "TBA" ? `${DATA_YEAR} TBA` : `${w} ${DATA_YEAR}`);
