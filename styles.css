@@ -55,7 +55,15 @@
   --t: .18s ease;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* iOS enlarges text on rotation without this */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* iOS paints a grey box on every tap; :focus-visible still rings for keyboards */
+* { -webkit-tap-highlight-color: transparent; }
 
 /* Any author `display` rule outranks the UA's [hidden] { display: none } —
    without this, `el.hidden = true` is a no-op on .cal-grid and friends. */
@@ -88,6 +96,7 @@ body {
   background: var(--bg);
   color: var(--text-primary);
   min-height: 100vh;
+  min-height: 100dvh;   /* iOS: 100vh ignores the collapsing URL bar */
   overflow-x: hidden;
 }
 
@@ -214,7 +223,9 @@ em { font-style: italic; font-family: 'DM Sans', sans-serif; }
   max-width: 1280px;
   margin: 0 auto;
   padding: 8px 20px;
-  height: var(--control-h);
+  /* min-height, not height: with 44px touch targets the row can wrap on a
+     landscape phone, and a fixed height would clip it. */
+  min-height: var(--control-h);
 }
 
 /* Search */
@@ -305,6 +316,8 @@ em { font-style: italic; font-family: 'DM Sans', sans-serif; }
   position: relative;
 }
 .pf-btn:hover { border-color: var(--border-glow); color: var(--text-primary); }
+/* Short platform label, swapped in on narrow screens */
+.pf-short { display: none; }
 .pf-btn[data-platform="PC"].active    { background: var(--pc-bg);   border-color: var(--pc-brd);   color: var(--pc);   }
 .pf-btn[data-platform="PS5"].active   { background: var(--ps-bg);   border-color: var(--ps-brd);   color: var(--ps-text); }
 .pf-btn[data-platform="Xbox"].active  { background: var(--xbox-bg); border-color: var(--xbox-brd); color: var(--xbox); }
@@ -451,10 +464,13 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
   transition: border-color var(--t), box-shadow var(--t), transform var(--t);
   position: relative;
 }
-.game-card:hover {
-  border-color: var(--border-glow);
-  box-shadow: 0 4px 28px rgba(0,0,0,.5), 0 0 0 1px var(--accent-dim);
-  transform: translateY(-1px);
+/* Guarded: on touch, :hover latches on after a tap and stays stuck */
+@media (hover: hover) {
+  .game-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 4px 28px rgba(0,0,0,.5), 0 0 0 1px var(--accent-dim);
+    transform: translateY(-1px);
+  }
 }
 
 /* Cover */
@@ -749,9 +765,11 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
   transition: transform var(--t), border-color var(--t), box-shadow var(--t);
 }
 .cal-chip:last-child { margin-bottom: 0; }
-.cal-chip:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0,0,0,.55);
+@media (hover: hover) {
+  .cal-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  }
 }
 /* Box art fills the tile; the title rides on a scrim along the bottom */
 /* .cal-cover / .cal-cover-fallback / .card-cover / .card-cover-fallback are
@@ -900,15 +918,22 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
 
 /* ── Responsive ──────────────────────────────────────────────── */
 @media (max-width: 800px) {
-  .controls-inner { flex-wrap: wrap; height: auto; padding: 10px 14px; }
-  .search-wrap { max-width: 100%; order: -1; }
-  .sort-wrap { margin-left: 0; }
+  /* Two rows, not three: search sits beside sort, and the platform chips take
+     the row below. The third row cost ~54px of permanently sticky chrome. */
+  .controls-inner { flex-wrap: wrap; height: auto; padding: 8px 14px; gap: 10px; }
+  .search-wrap { flex: 1 1 160px; max-width: none; order: -2; }
+  .sort-wrap { margin-left: 0; order: -1; flex: 0 0 auto; }
+  .sort-label { display: none; }
+  /* The four chips are ~198px and Released ~91px, so they share row two */
+  .platform-filters { flex: 0 1 auto; }
   main { padding: 16px 12px 60px; }
 }
 
 @media (max-width: 600px) {
-  .game-card { grid-template-columns: 70px 1fr; }
-  .card-cover, .card-cover-fallback { width: 70px; }
+  /* A 70px column against a ~180px-tall card is a 0.39 box holding 0.67 art —
+     it was cropping 42% of every cover's width away. 110px brings that to ~10%. */
+  .game-card { grid-template-columns: 110px 1fr; }
+  .card-cover, .card-cover-fallback { width: 110px; }
   .card-date-col { display: none; }
   .brand-title { font-size: 16px; }
   .cal-grid { gap: 3px; }
@@ -918,10 +943,93 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
   .cal-chip { margin-bottom: 3px; }
   .cal-day-num { font-size: 11px; margin-bottom: 3px; }
   .filters-label { display: none; }
+
+  /* Icon-only view toggle. The two labels cost ~100px, which forced the brand
+     to wrap and pushed the toggle flush against the display edge.
+     aria-label on each button preserves the accessible name. */
+  .view-btn-label { display: none; }
+  .view-btn { padding: 0 16px; }
+
+  /* "Switch 2" is the widest filter by far; the short form is the same label
+     the cards use, and it lets Released share the row instead of taking a third. */
+  .pf-full { display: none; }
+  .pf-short { display: inline; }
+  .pf-btn, #toggle-released { padding: 0 11px; }
+  .platform-filters { gap: 5px; }
 }
 
 @media (max-width: 400px) {
-  .pf-btn { padding: 4px 7px; font-size: 12px; }
+  .game-card { grid-template-columns: 96px 1fr; }
+  .card-cover, .card-cover-fallback { width: 96px; }
+}
+
+/* ── Touch devices ───────────────────────────────────────────────
+   Apple's minimum tap target is 44x44pt. Every control here was under it —
+   the platform chips were 30x25. Sizes grow via min-height and padding so
+   the visual weight barely changes; it is the hit area that grows. */
+@media (pointer: coarse), (max-width: 768px) {
+  .view-btn,
+  .pf-btn,
+  #toggle-released { min-height: 44px; }
+
+  .pf-btn,
+  #toggle-released { padding: 0 14px; font-size: 13px; }
+
+  .mn-btn { min-height: 44px; padding: 0 14px; }
+
+  .cal-nav-btn { width: 44px; height: 44px; }
+
+  .clear-search {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* iOS zooms the whole page when a focused field is under 16px. It was 13px,
+     so every tap on search or sort yanked the layout about. */
+  #search-input,
+  #sort-select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .search-wrap { min-height: 44px; }
+}
+
+/* ── Safe areas (notch / Dynamic Island / home indicator) ─────────
+   Paired with viewport-fit=cover in the page head. Without these the toggle
+   sits flush against the display edge, and landscape puts controls under
+   the notch. */
+@supports (padding: max(0px)) {
+  .header-inner,
+  .controls-inner,
+  .month-nav-inner {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+
+  main {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    /* Clear the home indicator */
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 800px) {
+    .header-inner,
+    .controls-inner,
+    .month-nav-inner {
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+    main {
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 /* ── Animations ──────────────────────────────────────────────── */
