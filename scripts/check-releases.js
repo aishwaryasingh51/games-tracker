@@ -19,6 +19,13 @@
      node scripts/check-releases.js --json          machine-readable
      node scripts/check-releases.js --only "Nioh 3" check one title
      node scripts/check-releases.js --stale         also list past releases
+     node scripts/check-releases.js --no-covers     skip the cover-art audit
+
+   Cover art is checked too: every cover is fetched far enough to read its
+   dimensions, and anything missing, broken or non-portrait gets a replacement
+   suggested from, in order, IGDB -> Xbox Store -> SteamGridDB (official grids
+   only). SteamGridDB needs a key; without one that tier is skipped:
+          SGDB_API_KEY=xxxx        # https://www.steamgriddb.com/profile/preferences/api
 
    Requires Node 18+ (uses global fetch). No npm dependencies.
    ================================================================ */
@@ -35,6 +42,7 @@ const args = process.argv.slice(2);
 const AS_JSON = args.includes('--json');
 const ONLY = (() => { const i = args.indexOf('--only'); return i === -1 ? null : args[i + 1]; })();
 const STALE = args.includes('--stale');
+const NO_COVERS = args.includes('--no-covers');
 
 // IGDB asks for no more than 4 requests/second.
 const MIN_REQUEST_GAP_MS = 260;
@@ -112,7 +120,7 @@ function credentials() {
     console.error('  TWITCH_CLIENT_SECRET=your_client_secret\n');
     process.exit(2);
   }
-  return { id, secret };
+  return { id, secret, sgdbKey: process.env.SGDB_API_KEY || null };
 }
 
 // ── IGDB client ───────────────────────────────────────────────────
@@ -157,6 +165,147 @@ function makeClient(clientId, token) {
     if (!res.ok) throw new Error(`IGDB ${endpoint} failed (HTTP ${res.status}): ${await res.text()}`);
     return res.json();
   };
+}
+
+// ── Cover art ─────────────────────────────────────────────────────
+// The tracker renders covers as 3:4 tiles, so anything squarer than ~0.9 gets
+// visibly cropped. Ratios below that are fine; IGDB and Xbox art sit near 0.67.
+const PORTRAIT_MAX_RATIO = 0.9;
+
+/** Reads image dimensions from the first few KB — no need for the whole file. */
+async function imageInfo(url) {
+  if (!url) return { kind: 'missing' };
+  try {
+    const res = await fetch(url, { headers: { Range: 'bytes=0-8191' } });
+    if (!res.ok && res.status !== 206) return { kind: 'broken', status: res.status };
+    const buf = Buffer.from(await res.arrayBuffer());
+    const dim = readDimensions(buf);
+    if (!dim) return { kind: 'unknown', status: res.status };
+    const ratio = dim.w / dim.h;
+    return {
+      kind: ratio <= PORTRAIT_MAX_RATIO ? 'portrait' : (ratio < 1.1 ? 'square' : 'landscape'),
+      ...dim, ratio: +ratio.toFixed(3),
+    };
+  } catch (err) {
+    return { kind: 'broken', status: err.message };
+  }
+}
+
+/** Minimal PNG/JPEG header parse. Returns null for anything else. */
+function readDimensions(b) {
+  if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50) {
+    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };          // PNG IHDR
+  }
+  if (b.length > 4 && b[0] === 0xFF && b[1] === 0xD8) {               // JPEG SOFn
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      }
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
+// Tier 1 — IGDB. Free: the id rides along on the search we already make.
+function coverFromIgdb(igdbGame) {
+  const id = igdbGame && igdbGame.cover && igdbGame.cover.image_id;
+  return id
+    ? { tier: 'IGDB', url: `https://images.igdb.com/igdb/image/upload/t_cover_big/${id}.jpg`,
+        snippet: `IGDB("${id}")` }
+    : null;
+}
+
+// Tier 2 — Microsoft Store poster art. Official 2:3, no key needed.
+async function coverFromXbox(title) {
+  const sug = await fetchJson('https://www.microsoft.com/msstoreapiprod/api/autosuggest'
+    + `?market=en-us&sources=DCatAll-Products&query=${encodeURIComponent(title)}`);
+  const target = normalise(title);
+  const hit = (sug?.ResultSets || [])
+    .flatMap(rs => rs.Suggests || [])
+    .filter(x => normalise(x.Title) === target || normalise(x.Title).startsWith(target))
+    .map(x => (x.Metas || []).find(m => m.Key === 'BigCatalogId')?.Value)
+    .find(Boolean);
+  if (!hit) return null;
+
+  const cat = await fetchJson('https://displaycatalog.mp.microsoft.com/v7.0/products'
+    + `?bigIds=${hit}&market=US&languages=en-us&MS-CV=x`);
+  const img = (cat?.Products?.[0]?.LocalizedProperties?.[0]?.Images || [])
+    .filter(i => i.ImagePurpose === 'Poster' && i.Height > i.Width)
+    .sort((a, b) => b.Height - a.Height)[0];
+  if (!img) return null;
+
+  const id = img.Uri.replace(/^\/\//, '').replace('store-images.s-microsoft.com/image/', '');
+  return { tier: 'Xbox', url: `https://store-images.s-microsoft.com/image/${id}?q=90&w=300&h=450&format=jpg`,
+           snippet: `XBOX("${id}")` };
+}
+
+// Tier 3 — SteamGridDB, restricted to grids the site itself tags "official".
+// Its library is mostly community art, so an unfiltered query would quietly
+// pull fan work; styles=official means we either get real box art or nothing.
+async function coverFromSteamGridDb(title, key) {
+  if (!key) return null;
+  const auth = { headers: { Authorization: `Bearer ${key}` } };
+  const found = await fetchJson(
+    `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent(title)}`, auth);
+  const target = normalise(title);
+  const game = (found?.data || []).find(g => normalise(g.name) === target) || (found?.data || [])[0];
+  if (!game) return null;
+
+  const grids = await fetchJson('https://www.steamgriddb.com/api/v2/grids/game/'
+    + `${game.id}?styles=official&dimensions=600x900,660x930`, auth);
+  const grid = (grids?.data || [])[0];
+  return grid ? { tier: 'SteamGridDB', url: grid.url, snippet: `"${grid.url}"` } : null;
+}
+
+async function fetchJson(url, init) {
+  try {
+    const res = await fetch(url, init);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch { return null; }
+}
+
+/** Walks the tiers in order and returns the first usable portrait cover. */
+async function suggestCover(local, igdbGame, sgdbKey) {
+  const tiers = [
+    () => coverFromIgdb(igdbGame),
+    () => coverFromXbox(local.title),
+    () => coverFromSteamGridDb(local.title, sgdbKey),
+  ];
+  for (const get of tiers) {
+    const hit = await get();
+    if (!hit) continue;
+    if (hit.url === local.cover) continue;      // already what we're using
+    const info = await imageInfo(hit.url);
+    if (info.kind === 'portrait') return { ...hit, ...info };
+  }
+  return null;
+}
+
+async function checkCover(local, igdbGame, sgdbKey) {
+  const info = await imageInfo(local.cover);
+  if (info.kind === 'portrait' || info.kind === 'unknown') return [];
+
+  const better = await suggestCover(local, igdbGame, sgdbKey);
+  const describe = {
+    missing:   'has no cover',
+    broken:    `cover does not load (${info.status})`,
+    square:    `cover is square (${info.w}x${info.h}), so it crops in the 3:4 tiles`,
+    landscape: `cover is landscape (${info.w}x${info.h}), so it crops heavily`,
+  }[info.kind];
+
+  return [{
+    level: info.kind === 'missing' || info.kind === 'broken' ? 'warn' : 'info',
+    kind: `cover-${info.kind}`,
+    message: better
+      ? `${describe} — ${better.tier} has ${better.w}x${better.h}: ${better.snippet}`
+      : `${describe}; no portrait replacement found in IGDB, Xbox`
+        + (sgdbKey ? ' or SteamGridDB.' : ' (SteamGridDB skipped — no SGDB_API_KEY).'),
+  }];
 }
 
 // ── Local data ────────────────────────────────────────────────────
@@ -310,19 +459,26 @@ async function main() {
     console.warn(C.dim(`  Releases on those platforms will not be compared. Adjust PLATFORM_NAMES.\n`));
   }
 
-  if (!AS_JSON) process.stdout.write(C.dim(`  Checking ${games.length} titles against IGDB`));
+  if (!AS_JSON) {
+    process.stdout.write(C.dim(`  Checking ${games.length} titles against IGDB`));
+    if (!NO_COVERS && !creds.sgdbKey) {
+      process.stdout.write(C.dim(' (no SGDB_API_KEY — SteamGridDB tier skipped)'));
+    }
+  }
 
   const rows = [];
   for (const local of games) {
     // `release_dates.*` asks for every subfield, so this keeps working even
     // as IGDB renames its date-precision field between API versions.
     const results = await igdb('games',
-      `search "${local.title.replace(/"/g, '\\"')}"; fields name,release_dates.*; limit 8;`);
+      `search "${local.title.replace(/"/g, '\\"')}"; fields name,release_dates.*,cover.image_id; limit 8;`);
     const target = normalise(local.title);
     const match = results.find(r => normalise(r.name) === target)
       || results.find(r => normalise(r.name).startsWith(target))
       || null;
-    rows.push({ title: local.title, local, findings: compare(local, match, platformIdToKey) });
+    const findings = compare(local, match, platformIdToKey);
+    if (!NO_COVERS) findings.push(...await checkCover(local, match, creds.sgdbKey));
+    rows.push({ title: local.title, local, findings });
     if (!AS_JSON) process.stdout.write(C.dim('.'));
   }
   if (!AS_JSON) console.log('');
@@ -345,5 +501,8 @@ if (require.main === module) {
     process.exit(2);
   });
 } else {
-  module.exports = { compare, precisionOf, releasesByOurPlatform, isoFromUnix, normalise, loadLocalGames, windowEndIso, report };
+  module.exports = { compare, precisionOf, releasesByOurPlatform, isoFromUnix, normalise,
+    loadLocalGames, windowEndIso, report,
+    readDimensions, imageInfo, coverFromIgdb, coverFromXbox, coverFromSteamGridDb,
+    suggestCover, checkCover, PORTRAIT_MAX_RATIO };
 }

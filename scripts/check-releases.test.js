@@ -6,8 +6,8 @@
      node scripts/check-releases.test.js
 */
 
-const { compare, precisionOf, isoFromUnix, normalise, loadLocalGames, windowEndIso } =
-  require('./check-releases.js');
+const { compare, precisionOf, isoFromUnix, normalise, loadLocalGames, windowEndIso,
+        readDimensions, coverFromIgdb, PORTRAIT_MAX_RATIO } = require('./check-releases.js');
 
 // Matches the ids the script resolves at runtime; arbitrary here.
 const platformIdToKey = new Map([[6, 'PC'], [167, 'PS5'], [169, 'Xbox'], [508, 'Switch2']]);
@@ -135,6 +135,28 @@ console.log('\nwindowEndIso');
 [['Q1 2026','2026-03-31'],['Q3 2026','2026-09-30'],['Q4 2026','2026-12-31'],
  ['Holiday 2026','2026-12-31'],['2026 TBA','2026-12-31']]
   .forEach(([w,want]) => check(`"${w}" -> ${want}`, [windowEndIso(w)], [want]));
+
+console.log('\nreadDimensions');
+const png = Buffer.alloc(32); png[0]=0x89; png[1]=0x50; png.writeUInt32BE(600,16); png.writeUInt32BE(900,20);
+check('PNG header', [JSON.stringify(readDimensions(png))], [JSON.stringify({w:600,h:900})]);
+const jpg = Buffer.from([0xFF,0xD8, 0xFF,0xC0, 0x00,0x11, 0x08, 0x01,0x2C, 0x00,0xC8, 0x03]);
+check('JPEG SOF0 header', [JSON.stringify(readDimensions(jpg))], [JSON.stringify({h:300,w:200})]);
+check('non-image returns null', [readDimensions(Buffer.from([1,2,3,4]))], [null]);
+
+console.log('\naspect classification thresholds');
+// Mirrors imageInfo()'s buckets without needing the network
+const kindFor = r => r <= PORTRAIT_MAX_RATIO ? 'portrait' : (r < 1.1 ? 'square' : 'landscape');
+[[0.667,'portrait'],[0.75,'portrait'],[0.9,'portrait'],[1.0,'square'],[1.05,'square'],[2.14,'landscape']]
+  .forEach(([r,want]) => check(`ratio ${r} -> ${want}`, [kindFor(r)], [want]));
+
+console.log('\ncoverFromIgdb');
+check('builds a t_cover_big url',
+  [coverFromIgdb({ cover: { image_id: 'co9m57' } }).url],
+  ['https://images.igdb.com/igdb/image/upload/t_cover_big/co9m57.jpg']);
+check('emits a paste-ready snippet',
+  [coverFromIgdb({ cover: { image_id: 'co9m57' } }).snippet], ['IGDB("co9m57")']);
+check('no cover on the igdb record', [coverFromIgdb({})], [null]);
+check('no igdb match at all', [coverFromIgdb(null)], [null]);
 
 console.log('\nloadLocalGames() reads the real data file');
 const { GAMES, DATA_YEAR } = loadLocalGames();

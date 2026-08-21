@@ -153,7 +153,34 @@ TWITCH_CLIENT_ID=your_client_id
 TWITCH_CLIENT_SECRET=your_client_secret
 ```
 
+Optionally add a [SteamGridDB key](https://www.steamgriddb.com/profile/preferences/api) to enable the last cover-art tier:
+
+```
+SGDB_API_KEY=your_key
+```
+
 Exported shell variables work too. The script needs Node 18+ and has no npm dependencies.
+
+### Cover-art audit
+
+The same run also checks every cover. Each image is fetched far enough to read its dimensions, and anything **missing, broken, or not portrait** gets a replacement suggested from three tiers in order:
+
+| Tier | Source | Notes |
+|---|---|---|
+| 1 | IGDB | Free — the image id rides along on the search already being made |
+| 2 | Microsoft Store | Official 2:3 poster art, no key required |
+| 3 | SteamGridDB | Restricted to `styles=official`; skipped without `SGDB_API_KEY` |
+
+The SteamGridDB tier is **deliberately filtered to official grids**. Most of that library is community artwork, so an unfiltered query would quietly pull fan art — with the filter you either get real box art or nothing.
+
+Suggestions come out paste-ready:
+
+```
+Nioh 3 2026-02-06
+  CHECK    cover does not load (404) — IGDB has 264x352: IGDB("cobf3x")
+```
+
+Pass `--no-covers` to skip this pass.
 
 ### What it reports
 
@@ -172,6 +199,7 @@ Entries whose date has simply passed are **not** flagged by default — the trac
 | `--json` | Machine-readable output, for CI |
 | `--only "Nioh 3"` | Check a single title |
 | `--stale` | Also list entries whose date has passed |
+| `--no-covers` | Skip the cover-art audit |
 
 Exit codes: `0` clean, `1` something changed, `2` a setup or credentials problem.
 
