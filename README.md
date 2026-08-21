@@ -169,9 +169,9 @@ The same run also checks every cover. Each image is fetched far enough to read i
 |---|---|---|
 | 1 | IGDB | Free — the image id rides along on the search already being made |
 | 2 | Microsoft Store | Official 2:3 poster art, no key required |
-| 3 | SteamGridDB | Restricted to `styles=official`; skipped without `SGDB_API_KEY` |
+| 3 | SteamGridDB | **Community art**, clearly labelled; skipped without `SGDB_API_KEY` |
 
-The SteamGridDB tier is **deliberately filtered to official grids**. Most of that library is community artwork, so an unfiltered query would quietly pull fan art — with the filter you either get real box art or nothing.
+The SteamGridDB tier is a genuine last resort, and its suggestions are labelled `(COMMUNITY art, not official)`. Its grids API has **no `official` style** — the enum is `alternate`, `blurred`, `white_logo`, `material`, `no_logo`. Only the *logos* endpoint offers `official`, and a logo is a transparent wordmark rather than box art. So publisher artwork simply cannot be requested from that API, and the tier is positioned last so it can never displace an official cover.
 
 Suggestions come out paste-ready:
 

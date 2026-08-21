@@ -23,8 +23,13 @@
 
    Cover art is checked too: every cover is fetched far enough to read its
    dimensions, and anything missing, broken or non-portrait gets a replacement
-   suggested from, in order, IGDB -> Xbox Store -> SteamGridDB (official grids
-   only). SteamGridDB needs a key; without one that tier is skipped:
+   suggested from, in order, IGDB -> Xbox Store -> SteamGridDB.
+
+   Tiers 1 and 2 are official storefront art. SteamGridDB is COMMUNITY art —
+   its grids API has no "official" style (only alternate/blurred/white_logo/
+   material/no_logo), so publisher box art cannot be requested from it. Those
+   suggestions are labelled in the output. It needs a key; without one the
+   tier is skipped:
           SGDB_API_KEY=xxxx        # https://www.steamgriddb.com/profile/preferences/api
 
    Requires Node 18+ (uses global fetch). No npm dependencies.
@@ -243,9 +248,16 @@ async function coverFromXbox(title) {
            snippet: `XBOX("${id}")` };
 }
 
-// Tier 3 — SteamGridDB, restricted to grids the site itself tags "official".
-// Its library is mostly community art, so an unfiltered query would quietly
-// pull fan work; styles=official means we either get real box art or nothing.
+// Tier 3 — SteamGridDB. Last resort, and COMMUNITY art, not official.
+//
+// The grids endpoint has no "official" style: its Styles enum is
+// alternate | blurred | white_logo | material | no_logo. Only the *logos*
+// endpoint has StylesLogo = official | white | black | custom, and a logo is a
+// transparent wordmark, not box art. So there is no way to ask this API for
+// publisher artwork — every grid it returns is made by a community uploader.
+//
+// That is why suggestions from here are labelled: tiers 1 and 2 are official
+// storefront art, and this one must never be mistaken for it.
 async function coverFromSteamGridDb(title, key) {
   if (!key) return null;
   const auth = { headers: { Authorization: `Bearer ${key}` } };
@@ -255,18 +267,33 @@ async function coverFromSteamGridDb(title, key) {
   const game = (found?.data || []).find(g => normalise(g.name) === target) || (found?.data || [])[0];
   if (!game) return null;
 
+  // Portrait dimensions only; both are valid members of the Dimensions enum.
   const grids = await fetchJson('https://www.steamgriddb.com/api/v2/grids/game/'
-    + `${game.id}?styles=official&dimensions=600x900,660x930`, auth);
+    + `${game.id}?dimensions=600x900,660x930&types=static&nsfw=false&humor=false&limit=1`, auth);
   const grid = (grids?.data || [])[0];
-  return grid ? { tier: 'SteamGridDB', url: grid.url, snippet: `"${grid.url}"` } : null;
+  return grid
+    ? { tier: 'SteamGridDB', community: true, url: grid.url, snippet: `"${grid.url}"` }
+    : null;
 }
 
+// Failed lookups are recorded rather than swallowed. A silent null here is how
+// an invalid SteamGridDB style parameter went unnoticed: the API rejected every
+// request with a 400 and the tier just looked like it had nothing to offer.
+const apiWarnings = new Set();
+
 async function fetchJson(url, init) {
+  const host = (() => { try { return new URL(url).host; } catch { return url; } })();
   try {
     const res = await fetch(url, init);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      apiWarnings.add(`${host} returned HTTP ${res.status}`);
+      return null;
+    }
     return await res.json();
-  } catch { return null; }
+  } catch (err) {
+    apiWarnings.add(`${host} request failed: ${err.message}`);
+    return null;
+  }
 }
 
 /** Walks the tiers in order and returns the first usable portrait cover. */
@@ -302,7 +329,8 @@ async function checkCover(local, igdbGame, sgdbKey) {
     level: info.kind === 'missing' || info.kind === 'broken' ? 'warn' : 'info',
     kind: `cover-${info.kind}`,
     message: better
-      ? `${describe} — ${better.tier} has ${better.w}x${better.h}: ${better.snippet}`
+      ? `${describe} — ${better.tier} has ${better.w}x${better.h}`
+        + `${better.community ? ' (COMMUNITY art, not official)' : ''}: ${better.snippet}`
       : `${describe}; no portrait replacement found in IGDB, Xbox`
         + (sgdbKey ? ' or SteamGridDB.' : ' (SteamGridDB skipped — no SGDB_API_KEY).'),
   }];
@@ -394,6 +422,13 @@ function compare(local, igdbGame, platformIdToKey) {
 }
 
 // ── Report ────────────────────────────────────────────────────────
+function printApiWarnings() {
+  if (!apiWarnings.size) return;
+  console.log(C.yellow('  Some lookups failed, so suggestions may be incomplete:'));
+  for (const w of apiWarnings) console.log(C.dim(`    ${w}`));
+  console.log('');
+}
+
 const LEVEL_ORDER = { error: 0, warn: 1, info: 2 };
 const LEVEL_TAG = { error: C.red('CHANGED'), warn: C.yellow('CHECK  '), info: C.cyan('NOTE   ') };
 
@@ -401,6 +436,7 @@ function report(rows) {
   const withFindings = rows.filter(r => r.findings.length);
   if (!withFindings.length) {
     console.log(C.green(`\n  All ${rows.length} entries match IGDB. Nothing to do.\n`));
+    printApiWarnings();
     return 0;
   }
 
@@ -422,6 +458,7 @@ function report(rows) {
     + `${C.yellow((counts.warn || 0) + ' to check')} · `
     + `${C.cyan(n + (n === 1 ? ' note' : ' notes'))}\n`);
   console.log(C.dim('  Nothing was written. Edit games.js by hand to act on these.\n'));
+  printApiWarnings();
 
   return counts.error ? 1 : 0;
 }
@@ -501,7 +538,7 @@ if (require.main === module) {
     process.exit(2);
   });
 } else {
-  module.exports = { compare, precisionOf, releasesByOurPlatform, isoFromUnix, normalise,
+  module.exports = { compare, precisionOf, releasesByOurPlatform, isoFromUnix, normalise, apiWarnings,
     loadLocalGames, windowEndIso, report,
     readDimensions, imageInfo, coverFromIgdb, coverFromXbox, coverFromSteamGridDb,
     suggestCover, checkCover, PORTRAIT_MAX_RATIO };
