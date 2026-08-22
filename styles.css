@@ -950,6 +950,16 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
   .view-btn-label { display: none; }
   .view-btn { padding: 0 16px; }
 
+  /* Genre and platform chips were spilling one orphan onto a second row on
+     nearly every card. Tightening them (but not the date, which should stay
+     easy to read) pulls most cards back to a single chip row. */
+  .chip:not(.chip-date) {
+    font-size: 10px;
+    padding: 2px 7px;
+    letter-spacing: .05em;
+  }
+  .card-tags { gap: 4px; }
+
   /* "Switch 2" is the widest filter by far; the short form is the same label
      the cards use, and it lets Released share the row instead of taking a third. */
   .pf-full { display: none; }
@@ -1003,6 +1013,22 @@ main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
    sits flush against the display edge, and landscape puts controls under
    the notch. */
 @supports (padding: max(0px)) {
+  /* Grow the header into the top inset so it paints that band rather than
+     letting content sit under it.
+     Note: measured on iOS 26 Safari, env(safe-area-inset-top) reports 0 and
+     scrolled content passes behind the status bar regardless — that is Safari
+     behaviour, not something a page can override (Wikipedia does the same).
+     This block is still correct and does apply when the inset is real, such
+     as a home-screen/standalone launch. */
+  .site-header {
+    height: calc(var(--header-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  /* ...and the controls bar must stick below the now-taller header. */
+  .controls-bar {
+    top: calc(var(--header-h) + env(safe-area-inset-top));
+  }
+
   .header-inner,
   .controls-inner,
   .month-nav-inner {
