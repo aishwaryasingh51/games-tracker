@@ -253,11 +253,11 @@ python -m http.server 8080
 
 ## Data accuracy disclaimer
 
-Release dates in the games industry change frequently. The data in `games.js` was re-audited on **21 August 2026**.
+Release dates in the games industry change frequently. Every entry in `games.js` was verified against a publisher announcement or a release-schedule source on **22 August 2026** — all 39, not a sample.
 
-That audit removed seven entries that were not 2026 releases at all: *Mafia: The Old Country*, *Dying Light: The Beast*, *Hollow Knight: Silksong*, *The Outer Worlds 2*, *Mario Kart World* and *Donkey Kong Bananza* all shipped during 2025, and *Fable* has slipped to 23 February 2027. *EA Sports FC 27* moved from an approximate Q3 window to its confirmed 25 September date, and *Code Vein II*, *Starfield* (PS5) and *Final Fantasy VII Rebirth* (Xbox / Switch 2) were added.
+That pass found one error: *Onimusha: Way of the Sword* still carried its original 25 September date after Capcom moved the game three weeks earlier to 4 September, and it was missing Switch 2.
 
-A further sixteen entries were spot-checked against publisher announcements and the Game Informer 2026 schedule and confirmed correct (including *Death Stranding 2* PC, *Dune: Awakening* console, *Palworld* 1.0, *Grounded 2* PS5, *Hades II* console and *Star Fox*). The remaining handful were carried over from the June 2026 data and were **not** individually re-checked.
+**Ports and re-releases lead with that fact in their description** (e.g. "Comes to PS5 a year after the Xbox and PC launch"). A 2026 date on a game that first shipped in 2025 is correct for the new platform, but it reads like a mistake unless the card says so — and the description clamps to two lines on mobile, so the qualifier has to come first.
 
 Dates are community-maintained — feel free to submit a PR with corrections or new titles. Malformed rows (bad platform key, impossible date, unrecognised `window` value) are dropped at load with a console warning rather than breaking the page.
 
