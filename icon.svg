@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Source for the PWA icons. Regenerate the PNGs with:
+       rsvg-convert -w N -h N icon.svg -o icons/icon-N.png
+       Artwork sits inside the centre 80% so it survives maskable cropping. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d99ff"/>
+      <stop offset="1" stop-color="#3f63e8"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background: maskable crops to a circle/squircle on some launchers -->
+  <rect width="512" height="512" fill="#0b0d12"/>
+
+  <!-- Subtle scanline texture, echoing the site's overlay -->
+  <g opacity="0.05" fill="#ffffff">
+    <rect y="0"   width="512" height="2"/><rect y="8"   width="512" height="2"/>
+    <rect y="16"  width="512" height="2"/><rect y="24"  width="512" height="2"/>
+    <rect y="32"  width="512" height="2"/><rect y="40"  width="512" height="2"/>
+    <rect y="48"  width="512" height="2"/><rect y="56"  width="512" height="2"/>
+    <rect y="64"  width="512" height="2"/><rect y="72"  width="512" height="2"/>
+    <rect y="80"  width="512" height="2"/><rect y="88"  width="512" height="2"/>
+    <rect y="96"  width="512" height="2"/><rect y="104" width="512" height="2"/>
+    <rect y="112" width="512" height="2"/><rect y="120" width="512" height="2"/>
+    <rect y="128" width="512" height="2"/><rect y="136" width="512" height="2"/>
+    <rect y="144" width="512" height="2"/><rect y="152" width="512" height="2"/>
+    <rect y="160" width="512" height="2"/><rect y="168" width="512" height="2"/>
+    <rect y="176" width="512" height="2"/><rect y="184" width="512" height="2"/>
+    <rect y="192" width="512" height="2"/><rect y="200" width="512" height="2"/>
+    <rect y="208" width="512" height="2"/><rect y="216" width="512" height="2"/>
+    <rect y="224" width="512" height="2"/><rect y="232" width="512" height="2"/>
+    <rect y="240" width="512" height="2"/><rect y="248" width="512" height="2"/>
+    <rect y="256" width="512" height="2"/><rect y="264" width="512" height="2"/>
+    <rect y="272" width="512" height="2"/><rect y="280" width="512" height="2"/>
+    <rect y="288" width="512" height="2"/><rect y="296" width="512" height="2"/>
+    <rect y="304" width="512" height="2"/><rect y="312" width="512" height="2"/>
+    <rect y="320" width="512" height="2"/><rect y="328" width="512" height="2"/>
+    <rect y="336" width="512" height="2"/><rect y="344" width="512" height="2"/>
+    <rect y="352" width="512" height="2"/><rect y="360" width="512" height="2"/>
+    <rect y="368" width="512" height="2"/><rect y="376" width="512" height="2"/>
+    <rect y="384" width="512" height="2"/><rect y="392" width="512" height="2"/>
+    <rect y="400" width="512" height="2"/><rect y="408" width="512" height="2"/>
+    <rect y="416" width="512" height="2"/><rect y="424" width="512" height="2"/>
+    <rect y="432" width="512" height="2"/><rect y="440" width="512" height="2"/>
+    <rect y="448" width="512" height="2"/><rect y="456" width="512" height="2"/>
+    <rect y="464" width="512" height="2"/><rect y="472" width="512" height="2"/>
+    <rect y="480" width="512" height="2"/><rect y="488" width="512" height="2"/>
+    <rect y="496" width="512" height="2"/><rect y="504" width="512" height="2"/>
+  </g>
+
+  <!-- The brand glyph: outer diamond ring with a solid inner diamond -->
+  <g filter="url(#glow)">
+    <path d="M256 106 L390 256 L256 406 L122 256 Z"
+          fill="none" stroke="url(#g)" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M256 196 L310 256 L256 316 L202 256 Z" fill="url(#g)"/>
+  </g>
+</svg>

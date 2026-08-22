@@ -25,6 +25,7 @@ A sleek, dark-themed static web app that tracks AAA video game releases across 2
 - **Cover art with fallback** — External cover images load automatically; a coloured tile with initials shows if an image is unavailable
 - **Shareable URLs** — View, filters, search, sort, and calendar month are stored in the query string, so any state can be linked and survives a reload
 - **Keyboard and screen-reader support** — A skip link, visible focus rings throughout, calendar tiles as focusable buttons with tooltips on focus (Escape dismisses), debounced live-region result counts, WCAG AA contrast on all text, and `prefers-reduced-motion` honoured
+- **Installable** — Add to Home Screen on iOS/Android for a standalone, full-screen app. On iPhone this also fixes the status bar: in plain Safari `env(safe-area-inset-*)` reports `0` and scrolled content shows behind the status bar (Wikipedia behaves the same), but a standalone launch reports real insets and the header sits cleanly below the notch
 - **No build step** — Pure HTML, CSS, and vanilla JS; open `index.html` and go
 
 > **What counts as released:** only a title with a **confirmed past date**. An approximate window such as `Q3 2026` can't tell us whether a game shipped, so windowed titles are never badged.
@@ -210,6 +211,18 @@ The comparison logic has tests that need no network and no credentials:
 ```bash
 node scripts/check-releases.test.js
 ```
+
+---
+
+## Icons
+
+`icon.svg` is the source for the PWA icons. Regenerate after editing it:
+
+```bash
+for n in 180 192 512; do rsvg-convert -w $n -h $n icon.svg -o icons/icon-$n.png; done
+```
+
+Artwork sits inside the centre 80% so it survives maskable cropping on Android.
 
 ---
 
